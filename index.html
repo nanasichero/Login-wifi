@@ -16,25 +16,56 @@
             background: linear-gradient(135deg, #1e3c72, #2a5298);
             min-height: 100vh;
             display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
             padding: 20px;
             color: #333;
         }
 
+        .menu {
+            width: 100%;
+            max-width: 380px;
+            display: flex;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.16);
+            padding: 6px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            backdrop-filter: blur(6px);
+        }
+
+        .menu button {
+            flex: 1;
+            padding: 9px 10px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .menu button.ativo {
+            background: #ffffff;
+            color: #1e3c72;
+        }
+
         .card {
+            position: relative;
+            z-index: 2;
             background: #ffffff;
             width: 100%;
             max-width: 380px;
-            padding: 35px 30px;
+            padding: 32px 28px;
             border-radius: 16px;
             box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
             text-align: center;
         }
 
         .icon {
-            font-size: 48px;
-            margin-bottom: 12px;
+            font-size: 46px;
+            margin-bottom: 10px;
         }
 
         h2 {
@@ -45,44 +76,44 @@
 
         p {
             font-size: 14px;
-            color: #666;
-            margin-bottom: 24px;
+            color: #555;
+            margin-bottom: 20px;
         }
 
+        input[type="text"],
         input[type="password"] {
             width: 100%;
-            padding: 12px 15px;
-            border: 2px solid #e0e0e0;
+            padding: 12px 14px;
+            border: 2px solid #d8dee9;
             border-radius: 8px;
             font-size: 15px;
-            outline: none;
-            transition: border-color 0.2s;
-            margin-bottom: 15px;
+            color: #111;
+            background: #fff;
+            margin-bottom: 12px;
         }
 
+        input[type="text"]:focus,
         input[type="password"]:focus {
+            outline: none;
             border-color: #2a5298;
         }
 
-        button {
+        .btn-principal,
+        .btn-copiar,
+        .btn-sair {
             width: 100%;
             padding: 13px;
-            background: #2a5298;
-            color: white;
             border: none;
             border-radius: 8px;
             font-size: 15px;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.2s, transform 0.1s;
+            color: #fff;
         }
 
-        button:active {
-            transform: scale(0.98);
-        }
-
-        button:hover {
-            background: #1e3c72;
+        .btn-principal {
+            background: #2a5298;
+            margin-top: 4px;
         }
 
         .erro {
@@ -92,7 +123,12 @@
             display: none;
         }
 
-        #wifi-area {
+        #login-area {
+            display: block;
+        }
+
+        #wifi-area,
+        #ajuda-area {
             display: none;
         }
 
@@ -101,7 +137,7 @@
             border: 1px dashed #2a5298;
             border-radius: 10px;
             padding: 16px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
             text-align: left;
         }
 
@@ -115,4 +151,170 @@
 
         .wifi-label {
             font-size: 12px;
-            color
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .wifi-value {
+            font-size: 17px;
+            font-weight: bold;
+            color: #1e3c72;
+            word-break: break-all;
+        }
+
+        .btn-copiar {
+            background: #28a745;
+            margin-bottom: 10px;
+        }
+
+        .btn-copiar.copiado {
+            background: #155724;
+        }
+
+        .dica {
+            font-size: 12px;
+            color: #555;
+            margin-bottom: 14px;
+            line-height: 1.45;
+        }
+
+        .btn-sair {
+            background: #6c757d;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="menu" aria-label="Menu principal">
+        <button type="button" id="tab-login" class="ativo" onclick="irPara('login')">Login</button>
+        <button type="button" id="tab-wifi" onclick="irPara('wifi')">Wi-Fi</button>
+        <button type="button" id="tab-ajuda" onclick="irPara('ajuda')">Ajuda</button>
+    </nav>
+
+    <main class="card">
+        <section id="login-area">
+            <div class="icon">🔒</div>
+            <h2>Área Restrita</h2>
+            <p>Digite o usuário e a senha para liberar os dados do Wi-Fi.</p>
+
+            <form onsubmit="verificarLogin(event)">
+                <input type="text" id="usuario-input" placeholder="Nome de usuário" autocomplete="username" required>
+                <input type="password" id="senha-input" placeholder="Senha" autocomplete="current-password" required>
+                <button type="submit" class="btn-principal">Entrar</button>
+            </form>
+
+            <div class="erro" id="mensagem-erro">Usuário ou senha incorretos. Tente novamente.</div>
+        </section>
+
+        <section id="wifi-area">
+            <div class="icon">📶</div>
+            <h2>Visitantes</h2>
+            <p>Copie a senha abaixo para conectar:</p>
+
+            <div class="wifi-box">
+                <div class="wifi-item">
+                    <div class="wifi-label">Rede (SSID)</div>
+                    <div class="wifi-value" id="nome-rede">Visitantes</div>
+                </div>
+                <div class="wifi-item">
+                    <div class="wifi-label">Senha do Wi-Fi</div>
+                    <div class="wifi-value" id="senha-wifi">visitantes3rio</div>
+                </div>
+            </div>
+
+            <button type="button" class="btn-copiar" id="btn-copiar" onclick="copiarSenha()">Copiar Senha</button>
+            <div class="dica">Abra <strong>Configurações → Wi-Fi</strong>, toque em <strong>Visitantes</strong> e cole a senha.</div>
+            <button type="button" class="btn-sair" onclick="bloquear()">Bloquear novamente</button>
+        </section>
+
+        <section id="ajuda-area">
+            <div class="icon">ℹ️</div>
+            <h2>Como conectar</h2>
+            <p class="dica">
+                1. Entre na aba <strong>Login</strong> e informe o usuário e a senha.<br>
+                2. Na aba <strong>Wi-Fi</strong>, toque em <strong>Copiar Senha</strong>.<br>
+                3. Conecte-se à rede <strong>Visitantes</strong> no seu aparelho.
+            </p>
+            <button type="button" class="btn-sair" onclick="irPara('login')">Voltar ao Login</button>
+        </section>
+    </main>
+
+    <script>
+        const USUARIO_DE_ACESSO = "visitantes";
+        const SENHA_DE_ACESSO = "visitantes";
+        let liberado = false;
+
+        function irPara(aba) {
+            if (aba === "wifi" && !liberado) {
+                irPara("login");
+                document.getElementById("usuario-input").focus();
+                return;
+            }
+
+            document.getElementById("login-area").style.display = aba === "login" ? "block" : "none";
+            document.getElementById("wifi-area").style.display = aba === "wifi" ? "block" : "none";
+            document.getElementById("ajuda-area").style.display = aba === "ajuda" ? "block" : "none";
+
+            document.getElementById("tab-login").classList.toggle("ativo", aba === "login");
+            document.getElementById("tab-wifi").classList.toggle("ativo", aba === "wifi");
+            document.getElementById("tab-ajuda").classList.toggle("ativo", aba === "ajuda");
+        }
+
+        function verificarLogin(event) {
+            event.preventDefault();
+            const usuarioDigitado = document.getElementById("usuario-input").value.trim().toLowerCase();
+            const senhaDigitada = document.getElementById("senha-input").value;
+            const erro = document.getElementById("mensagem-erro");
+
+            if (usuarioDigitado === USUARIO_DE_ACESSO && senhaDigitada === SENHA_DE_ACESSO) {
+                liberado = true;
+                erro.style.display = "none";
+                irPara("wifi");
+            } else {
+                erro.style.display = "block";
+                document.getElementById("senha-input").value = "";
+                document.getElementById("usuario-input").focus();
+            }
+        }
+
+        function mostrarFeedbackCopiado() {
+            const btn = document.getElementById("btn-copiar");
+            btn.innerText = "✓ Senha Copiada!";
+            btn.classList.add("copiado");
+            setTimeout(() => {
+                btn.innerText = "Copiar Senha";
+                btn.classList.remove("copiado");
+            }, 2500);
+        }
+
+        function copiarSenha() {
+            const senhaWifi = document.getElementById("senha-wifi").innerText;
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(senhaWifi).then(mostrarFeedbackCopiado).catch(() => copiarFallback(senhaWifi));
+            } else {
+                copiarFallback(senhaWifi);
+            }
+        }
+
+        function copiarFallback(texto) {
+            const temp = document.createElement("textarea");
+            temp.value = texto;
+            temp.style.position = "fixed";
+            temp.style.opacity = "0";
+            document.body.appendChild(temp);
+            temp.focus();
+            temp.select();
+            document.execCommand("copy");
+            document.body.removeChild(temp);
+            mostrarFeedbackCopiado();
+        }
+
+        function bloquear() {
+            liberado = false;
+            document.getElementById("usuario-input").value = "";
+            document.getElementById("senha-input").value = "";
+            irPara("login");
+        }
+    </script>
+</body>
+</html>
